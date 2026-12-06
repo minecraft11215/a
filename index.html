@@ -113,6 +113,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   --line: #e2e7dc;
   --green: #17473a;
   --lime: #d9f6a8;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-map: cubic-bezier(.22, .8, .2, 1);
   --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
   --sans: 'Noto Sans SC', 'Microsoft YaHei UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
@@ -126,16 +128,16 @@ a { color: var(--green); }
 [hidden] { display: none !important; }
 .wrap { width: min(1184px, calc(100% - 64px)); margin-inline: auto; }
 .masthead { border-bottom: 1px solid #e4e8dd; }
-.nav { height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.nav { height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 14px; animation: nav-enter .55s var(--ease-out) backwards; }
 .brand, .nav-actions, .action, .legend, .hero-kicker { display: flex; align-items: center; }
 .brand { gap: 10px; font-size: 17px; font-weight: 750; white-space: nowrap; }
 .brand-mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--green); color: var(--lime); }
 .nav-actions { gap: 9px; }
-.action { justify-content: center; gap: 8px; min-height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--ink); font-size: 13px; font-weight: 650; white-space: nowrap; transition: background .15s ease, border-color .15s ease; }
+.action { justify-content: center; gap: 8px; min-height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--ink); font-size: 13px; font-weight: 650; white-space: nowrap; transition: background .18s ease, border-color .18s ease, transform .25s var(--ease-out), box-shadow .25s var(--ease-out); }
 .action:hover { background: var(--subtle); border-color: #bccdbf; }
-.action:active:not(:disabled) { transform: translateY(1px); }
+.action:active:not(:disabled) { transform: translateY(1px) scale(.97); }
 .primary { background: var(--green); color: #fff; border-color: var(--green); }
-.primary:hover { background: #225c4b; border-color: #225c4b; }
+.primary:hover:not(:disabled) { background: #225c4b; border-color: #225c4b; box-shadow: 0 5px 14px #17473a25; }
 .icon { display: inline-block; position: relative; width: 17px; height: 17px; flex: 0 0 17px; }
 .globe { border: 1.4px solid currentColor; border-radius: 50%; }
 .globe::before { position: absolute; content: ''; inset: -1px 3px; border: 1.2px solid currentColor; border-radius: 50%; }
@@ -155,7 +157,12 @@ a { color: var(--green); }
 .pin::after { content: ''; position: absolute; inset: 5px 7px auto; height: 3px; border-radius: 50%; background: currentColor; }
 main { padding-top: 23px; }
 .hero { position: relative; isolation: isolate; display: grid; grid-template-columns: 39% minmax(0, 1fr); gap: 8px; align-items: center; min-height: 288px; padding: 35px 42px; overflow: hidden; border-radius: 23px; color: #fffef8; background: radial-gradient(ellipse at 78% 38%, #1d5343 0%, #133f34 49%, #10392f 76%); }
-.hero-copy { position: relative; z-index: 1; animation: hero-enter .68s cubic-bezier(.19, 1, .22, 1) both; }
+.hero::before { content: ''; position: absolute; z-index: -1; inset: -80% -15%; pointer-events: none; background: radial-gradient(ellipse at 70% 53%, #80cd8738 0, transparent 43%); animation: light-enter 1.45s var(--ease-out) both; }
+.hero-copy { position: relative; z-index: 1; }
+.hero-copy > * { animation: hero-enter .8s var(--ease-out) backwards; }
+.hero-copy > :nth-child(2) { animation: title-enter .88s var(--ease-out) .07s backwards; }
+.hero-copy > :nth-child(3) { animation-delay: .15s; }
+.hero-copy > :nth-child(4) { animation-delay: .22s; }
 .hero-kicker { gap: 9px; margin: 0 0 13px; font-size: 12px; font-weight: 600; letter-spacing: .12em; color: #ddf4bd; }
 .kicker-dot { width: 6px; height: 6px; background: #cfed98; border-radius: 50%; box-shadow: 0 0 0 4px #cfee9a22; }
 .hero h1 { margin: 0; font-size: clamp(42px, 5.1vw, 70px); letter-spacing: -.052em; font-weight: 780; line-height: 1.16; }
@@ -163,17 +170,39 @@ main { padding-top: 23px; }
 .hero-count { display: flex; align-items: baseline; gap: 7px; margin-top: 18px; color: #d8ead9; font-size: 12px; }
 .hero-count strong { font: 600 17px/1 var(--mono); color: var(--lime); }
 .map { position: relative; width: 100%; max-width: 690px; aspect-ratio: 660 / 253; justify-self: end; margin-block: -12px; }
-.map canvas { display: block; width: 100%; height: 100%; animation: map-enter .94s cubic-bezier(.19, 1, .22, 1) both; }
+.map-plot { position: absolute; inset: 0; isolation: isolate; animation: map-enter .92s var(--ease-out) .09s backwards; }
+.map canvas { display: block; width: 100%; height: 100%; }
+.map-range { position: absolute; pointer-events: none; outline: 1px solid #a3f4a6e6; background: #87ec8729; box-shadow: inset 0 0 18px #a7ff9d27; transition: left .57s var(--ease-map), top .57s var(--ease-map), width .57s var(--ease-map), height .57s var(--ease-map); }
+.map-range.snap, .map-plot:has(.map-pulse.is-loss) .map-range { box-shadow: inset 0 0 13px #a7ff9d19; }
+.map-range.snap { transition: none; }
+.map-range.is-point::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; background: #a3f4a6; }
+.map canvas.map-markers { position: absolute; inset: 0; pointer-events: none; }
+.map-sweep { position: absolute; inset: 4.75% 1.82% 7.5%; overflow: hidden; pointer-events: none; }
+.map-sweep::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 29%; background: linear-gradient(90deg, transparent, #a3f4a629 85%, #c7ffd28a); animation: map-sweep 1.12s var(--ease-out) .12s both; }
 .map-pulse { position: absolute; translate: -50% -50%; width: 20px; height: 20px; border: 1px solid #dcfcae; border-radius: 50%; pointer-events: none; animation: map-pulse 1.1s cubic-bezier(.2, .65, .35, 1) both; }
 .map-pulse::after { content: ''; position: absolute; inset: -7px; border: 1px solid #dcfcae8f; border-radius: 50%; }
-.map-meta { position: absolute; display: flex; align-items: center; gap: 7px; right: 2%; bottom: -1px; max-width: 90%; color: #e7f1df; font-size: 11px; letter-spacing: .035em; }
-.map-meta span:first-child { color: var(--lime); }
-.map-meta span:nth-child(2) { color: #b9d3c4; white-space: nowrap; }
-.map-meta strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
+.map-pulse.is-win { border-color: #fff3bd; animation-duration: 1.28s; }
+.map-pulse.is-win::after { border-color: #d9f6a8; }
+.map-pulse.is-loss, .map-pulse.is-loss::after { border-color: #ffd3a38f; }
+.map-spark { position: absolute; width: var(--size); height: var(--size); border-radius: 1px; pointer-events: none; background: var(--spark-color); animation: map-spark .92s var(--ease-out) var(--delay) both; }
+.map-meta { position: absolute; display: flex; justify-content: space-between; align-items: center; gap: 6px 10px; left: 2%; right: 2%; bottom: -1px; color: #e7f1df; font-size: 11px; letter-spacing: .035em; }
+.map-keys, .map-key, .map-latest { display: flex; align-items: center; gap: 6px; }
+.map-keys { gap: 11px; }
+.map-key, .map-latest { white-space: nowrap; }
+.map-latest { min-width: 0; color: #b9d3c4; }
+.map-latest .pin { color: var(--lime); }
+.map-key::before { content: ''; flex: 0 0 auto; }
+.range-key::before { width: 13px; height: 8px; border: 1px solid #9aef9b; border-radius: 1px; background: #87ec8740; }
+.past-key::before { width: 5px; height: 5px; margin-inline: 3px; border-radius: 50%; background: #cfedac; }
+.target-key::before { width: 7px; height: 7px; margin-inline: 2px; transform: rotate(45deg); background: #fffefa; }
+.map-meta strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; color: #e7f1df; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 298px; gap: 20px; align-items: start; margin-top: 21px; }
 .board { min-width: 0; display: grid; gap: 15px; }
 .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 2px 4px #153d2e05; }
-.entry, .history, .sidebar { padding: 20px 22px; }
+.entry, .history, .sidebar { padding: 20px 22px; animation: panel-enter .65s var(--ease-out) backwards; }
+.entry { animation-delay: .16s; }
+.history { animation-delay: .22s; }
+.sidebar { animation-delay: .25s; }
 .panel h2 { margin: 0; font-size: 18px; font-weight: 730; letter-spacing: -.025em; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .panel-head h2 { display: flex; align-items: center; gap: 9px; }
@@ -181,7 +210,8 @@ main { padding-top: 23px; }
 .search-form { display: flex; gap: 9px; margin-top: 14px; }
 .search-box { position: relative; flex: 1; min-width: 0; }
 .search-box > .icon { position: absolute; z-index: 1; left: 14px; top: 15px; color: #607b6e; pointer-events: none; }
-.search-input { width: 100%; height: 47px; border: 1px solid #dce4d8; border-radius: 9px; background: #f8f9f5; padding: 0 38px 0 41px; color: var(--ink); font-size: 14px; }
+.search-input { width: 100%; height: 47px; border: 1px solid #dce4d8; border-radius: 9px; background: #f8f9f5; padding: 0 38px 0 41px; color: var(--ink); font-size: 14px; transition: background .22s ease, border-color .22s ease, box-shadow .26s var(--ease-out); }
+.search-box.is-selected .search-input { background: #edf5e8; border-color: #8bb49c; animation: selection-glow .55s var(--ease-out); }
 .search-input:focus { background: #fff; border-color: #699882; outline: 2px solid #a9c7b5; outline-offset: 1px; }
 .search-input::placeholder { color: #65776d; }
 .search-input:disabled { color: #526259; opacity: .72; }
@@ -189,12 +219,15 @@ main { padding-top: 23px; }
 .clear-search:hover { background: var(--subtle); }
 .submit { min-width: 125px; height: 47px; font-size: 14px; }
 .submit:disabled { background: #e9efe3; color: #4e6758; border-color: #e2e8dc; }
-.submit span { font-size: 17px; }
+.submit span { font-size: 17px; transition: transform .28s var(--ease-out); }
+.submit:hover:not(:disabled) span { transform: translateX(3px); }
+.submit:not(:disabled) { animation: submit-ready .38s var(--ease-out) both; }
 .choices { position: absolute; inset: calc(100% + 6px) 0 auto; z-index: 3; margin: 0; padding: 5px; max-height: 316px; overflow: auto; border: 1px solid #d9e4d9; border-radius: 11px; background: var(--paper); box-shadow: 0 9px 29px #17352829; }
 .choices:not([hidden]) { animation: menu-enter .17s cubic-bezier(.16, 1, .3, 1) both; }
-.choice { display: flex; align-items: center; justify-content: space-between; gap: 10px; list-style: none; padding: 9px 11px; border-radius: 6px; color: var(--ink); cursor: pointer; }
+.choice { display: flex; align-items: center; justify-content: space-between; gap: 10px; list-style: none; padding: 9px 11px; border-radius: 6px; color: var(--ink); cursor: pointer; transition: background .16s ease, color .16s ease; }
 .choice[aria-selected="true"], .choice:hover { background: #edf3e8; }
-.choice span:first-child { font-weight: 650; }
+.choice span:first-child { font-weight: 650; transition: transform .23s var(--ease-out); }
+.choice[aria-selected="true"] span:first-child, .choice:hover span:first-child { transform: translateX(3px); }
 .choice span:last-child { color: var(--muted); font-size: 12px; text-align: right; }
 .choice-empty, .choice-count { list-style: none; color: var(--muted); font-size: 12px; padding: 7px 11px; }
 .choice-count { border-top: 1px solid var(--line); }
@@ -214,10 +247,12 @@ main { padding-top: 23px; }
 .history td:first-child { border-radius: 8px 0 0 8px; width: 34%; }
 .history td:last-child { border-radius: 0 8px 8px 0; }
 .history .win-row td { background: #e9f3df; }
-.new-row td { animation: row-enter .38s cubic-bezier(.2, .7, .25, 1) both; }
-.new-row .clue { animation: clue-enter .43s cubic-bezier(.17, .85, .32, 1.28) .08s both; }
-.new-row td:nth-child(3) .clue { animation-delay: .14s; }
-.new-row td:nth-child(4) .clue { animation-delay: .20s; }
+.new-row td { animation: row-enter .5s var(--ease-out) backwards; }
+.new-row td:first-child { animation-name: row-label-enter; }
+.new-row .value { animation: value-enter .49s var(--ease-out) var(--clue-delay, .07s) backwards; }
+.new-row .clue { animation: clue-enter .55s cubic-bezier(.16, .8, .24, 1.15) calc(var(--clue-delay, .07s) + .03s) backwards; }
+.new-row td:nth-child(3) { --clue-delay: .13s; }
+.new-row td:nth-child(4) { --clue-delay: .19s; }
 .city-cell { display: flex; flex-direction: column; align-items: flex-start; }
 .city-line { display: flex; align-items: center; flex-wrap: wrap; column-gap: 7px; }
 .city-line strong { font-size: 14px; font-weight: 730; }
@@ -241,9 +276,10 @@ main { padding-top: 23px; }
 .step.won { background: #729638; }
 .step.latest { transform-origin: left; animation: step-fill .35s cubic-bezier(.15, .8, .3, 1) both; }
 .progress-message { min-height: 18px; margin: 0; color: var(--muted); font-size: 12px; }
+.mode-rule { margin: 6px 0 0; color: var(--green); font-size: 12px; font-weight: 650; }
 .mode-picker { margin: 17px 0 0; padding: 15px 0 0; border: 0; border-top: 1px solid var(--line); }
 .mode-picker h3 { margin: 0 0 9px; font-size: 13px; font-weight: 730; }
-.mode { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 8px 9px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.mode { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 8px 9px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; transition: background .2s ease, border-color .2s ease; }
 .mode + .mode { margin-top: 6px; }
 .mode:hover { border-color: #a6c4b2; }
 .mode:has(input:checked) { background: #ebf3e6; border-color: #bdd3be; }
@@ -251,27 +287,47 @@ main { padding-top: 23px; }
 .mode-name { font-weight: 690; font-size: 12px; white-space: nowrap; }
 .mode-count { margin-left: auto; color: var(--muted); font: 500 11px/1.3 var(--mono); white-space: nowrap; }
 .mode-note { margin: 9px 0 0; color: var(--muted); font-size: 11px; }
-.result { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 13px; border-radius: 9px; color: var(--green); background: #eaf2e3; }
-.result:not([hidden]) { animation: row-enter .42s cubic-bezier(.2, .7, .25, 1) both; }
-.result.victory { background: linear-gradient(104deg, #e2f1d5, #f0f6e9); box-shadow: inset 0 0 0 1px #d4e5c7; }
+.result { position: relative; isolation: isolate; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; margin-top: 13px; padding: 11px 13px; border-radius: 11px; color: #354c41; background: linear-gradient(105deg, #fbefdd, #f8f5eb 70%); box-shadow: inset 0 0 0 1px #e9dfcf; }
+.result:not([hidden]) { animation: result-enter .66s var(--ease-out) backwards; }
+.result.victory { background: linear-gradient(104deg, #e1f3cc, #f1f7e9 80%); color: var(--green); box-shadow: inset 0 0 0 1px #d4e5c7; }
+.result::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(105deg, transparent 12%, #fffffff0 46%, transparent 75%); opacity: 0; }
+.result.victory:not([hidden])::before { animation: result-light .93s var(--ease-out) .1s both; }
+.result-icon { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 10px; background: #eee2c9; color: #76502a; font: 600 21px/1 var(--mono); animation: result-icon .65s var(--ease-out) .09s backwards; }
+.victory .result-icon { color: #fff; background: var(--green); }
 .result p { margin: 0; }
 .result .action { flex: 0 0 auto; }
 .footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 21px; padding: 11px 0 23px; border-top: 1px solid #e3e8dc; font-size: 11px; color: var(--muted); }
 .footer a { text-underline-offset: 3px; }
 .rules { width: min(470px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow: auto; padding: 23px; border: 1px solid var(--line); border-radius: 17px; background: var(--paper); color: var(--ink); box-shadow: 0 13px 50px #0d2e2a30; }
 .rules::backdrop { background: #0f302a80; }
+.rules[open] { animation: result-enter .4s var(--ease-out) backwards; }
+.rules[open]::backdrop { animation: fade-in .24s ease-out backwards; }
 .rules h2 { margin: 0; font-size: 21px; }
 .rules p, .rules li { margin-block: 9px; color: var(--muted); font-size: 14px; }
 .rules ul { padding-left: 21px; }
 .rules .action { margin-left: auto; }
 .sr-only { position: absolute; overflow: hidden; clip-path: inset(50%); width: 1px; height: 1px; white-space: nowrap; }
-@keyframes hero-enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes map-enter { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: scale(1); } }
+@keyframes nav-enter { from { opacity: 0; transform: translateY(-7px); } }
+@keyframes panel-enter { from { opacity: 0; transform: translateY(12px); } }
+@keyframes hero-enter { from { opacity: 0; transform: translateY(11px); } }
+@keyframes title-enter { from { opacity: 0; transform: translateY(14px); clip-path: inset(100% 0 0); } to { opacity: 1; transform: translateY(0); clip-path: inset(0); } }
+@keyframes light-enter { from { opacity: 0; transform: translateX(-14%) scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes map-enter { from { opacity: 0; transform: translateX(5px) scale(.983); } }
+@keyframes map-sweep { 0% { opacity: 0; transform: translateX(-100%); } 28% { opacity: .87; } 100% { opacity: 0; transform: translateX(355%); } }
 @keyframes map-pulse { 0% { opacity: 0; transform: scale(.45); } 18% { opacity: .85; } 100% { opacity: 0; transform: scale(3); } }
+@keyframes map-spark { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 18% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--angle)) scale(.35); } }
 @keyframes menu-enter { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes row-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes clue-enter { from { opacity: 0; transform: translateY(3px) scale(.78); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes selection-glow { from { box-shadow: 0 0 0 0 #8bb49ca0; } to { box-shadow: 0 0 0 7px #8bb49c00; } }
+@keyframes submit-ready { from { transform: scale(.96); } }
+@keyframes row-enter { from { opacity: 0; } }
+@keyframes row-label-enter { from { opacity: 0; transform: translateX(-5px); } }
+@keyframes value-enter { from { opacity: 0; transform: translateY(6px); } }
+@keyframes clue-enter { from { opacity: 0; transform: scale(.62); } }
 @keyframes step-fill { from { opacity: .45; transform: scaleX(.35); } to { opacity: 1; transform: scaleX(1); } }
+@keyframes result-enter { from { opacity: 0; transform: translateY(9px) scale(.98); } }
+@keyframes result-icon { from { opacity: 0; transform: rotate(-16deg) scale(.6); } }
+@keyframes result-light { 0% { opacity: .75; clip-path: inset(0 100% 0 0); } 60% { opacity: .55; clip-path: inset(0 0 0 0); } 100% { opacity: 0; clip-path: inset(0 0 0 84%); } }
+@keyframes fade-in { from { opacity: 0; } }
 @media (max-width: 940px) {
   .wrap { width: min(1184px, calc(100% - 40px)); }
   .hero { padding-inline: 29px; grid-template-columns: 43% minmax(0, 1fr); min-height: 248px; }
@@ -304,7 +360,8 @@ main { padding-top: 23px; }
   .hero-description { margin-top: 10px; }
   .hero-count { margin-top: 10px; }
   .map { margin-block: 4px 0; }
-  .map-meta { bottom: 2px; }
+  .map-meta { bottom: 0; font-size: 10px; letter-spacing: normal; }
+  .map-keys, .map-key, .map-latest { gap: 5px; }
   .layout { margin-top: 13px; }
   .entry, .history, .sidebar { padding: 14px 11px; }
   .panel h2 { font-size: 16px; }
@@ -314,6 +371,9 @@ main { padding-top: 23px; }
   .search-box > .icon { left: 8px; scale: .82; }
   .clear-search { right: 3px; width: 24px; }
   .submit { min-width: auto; padding-inline: 8px; gap: 3px; font-size: 12px; }
+  .result { gap: 7px; padding-inline: 8px; font-size: 13px; }
+  .result-icon { width: 29px; height: 29px; }
+  .result .action { min-height: 36px; padding-inline: 8px; font-size: 12px; }
   .legend { gap: 6px; }
   .history th:first-child, .history td:first-child { padding-left: 5px; }
   .history td, .history th { padding-inline: 4px; }
@@ -323,6 +383,12 @@ main { padding-top: 23px; }
   .clue { width: 16px; height: 18px; font-size: 13px; }
   .city-line { column-gap: 4px; }
   .city-line strong { font-size: 12px; }
+}
+@media (max-width: 360px) {
+  .nav { gap: 5px; }
+  .nav-actions .action { padding-inline: 5px; }
+  .map-meta { gap: 5px; }
+  .map-latest .pin { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 </style>
@@ -347,9 +413,17 @@ main { padding-top: 23px; }
       <div class="hero-count"><strong id="total-cities"></strong> 座城市可探索</div>
     </div>
     <div class="map">
-      <canvas id="world-map" width="1320" height="506" role="img" aria-label="标有已猜城市的世界地图"></canvas>
-      <div id="map-effects" aria-hidden="true"></div>
-      <div class="map-meta"><span class="icon pin" aria-hidden="true"></span><span>最近猜测</span><strong id="map-city"></strong></div>
+      <div class="map-plot">
+        <canvas id="world-map" width="1320" height="506" role="img" aria-label="经纬度线索地图"></canvas>
+        <div id="map-range" class="map-range" aria-hidden="true"></div>
+        <canvas class="map-markers" id="map-markers" width="1320" height="506" aria-hidden="true"></canvas>
+        <div class="map-sweep" aria-hidden="true"></div>
+        <div id="map-effects" aria-hidden="true"></div>
+      </div>
+      <div class="map-meta">
+        <div class="map-keys"><span class="map-key range-key" id="map-range-key">经纬度范围</span><span class="map-key past-key">已猜</span><span class="map-key target-key" id="map-target-key" hidden>答案</span></div>
+        <div class="map-latest"><span class="icon pin" aria-hidden="true"></span><span>最近猜测</span><strong id="map-city"></strong></div>
+      </div>
     </div>
   </section>
   <div class="layout">
@@ -367,6 +441,7 @@ main { padding-top: 23px; }
           <button class="action primary submit" id="submit-guess" type="submit" disabled>提交猜测<span aria-hidden="true">→</span></button>
         </form>
         <div id="result" class="result" hidden>
+          <span class="result-icon" id="result-icon" aria-hidden="true"></span>
           <p id="result-message"></p>
           <button class="action primary" id="play-again" type="button">再来一局</button>
         </div>
@@ -397,6 +472,7 @@ main { padding-top: 23px; }
       <div class="progress"><strong id="attempts">1</strong><span id="attempt-limit"></span><span class="attempt-label">已猜次数</span></div>
       <div id="steps" class="steps" aria-hidden="true"></div>
       <p class="progress-message" id="progress-message"></p>
+      <p class="mode-rule" id="mode-rule"></p>
       <section class="mode-picker" aria-labelledby="mode-title">
         <h3 id="mode-title">城市范围</h3>
         <div role="radiogroup" aria-labelledby="mode-title">
@@ -414,12 +490,14 @@ main { padding-top: 23px; }
 </main>
 <dialog class="rules" id="rules" aria-labelledby="rules-title">
   <div class="panel-head"><h2 id="rules-title">怎么玩</h2><form method="dialog"><button class="action" aria-label="关闭玩法说明" autofocus>关闭</button></form></div>
-  <p>每局会隐藏一座城市，并随机猜一座作为起点。全球城市有 40 次机会，知名城市有 8 次，随机首猜计入次数。</p>
+  <p>每局会隐藏一座城市，并随机猜一座作为起点。全球城市有 40 次机会，知名城市有 15 次。随机首猜计入次数。</p>
   <ul>
     <li>输入城市名或国家／地区，点选结果后提交，也可用方向键和回车。</li>
     <li><strong>↑</strong> 表示隐藏城市的数值更高，<strong>↓</strong> 表示更低，<strong>=</strong> 表示相同。</li>
     <li>纬度从南向北递增，经度从西向东递增。南纬和西经为负数，经纬度比较保留两位小数。</li>
-    <li>知名城市模式以各国首都、主要都会和代表性城市为主。</li>
+    <li>地图上的绿色矩形显示历次经纬度线索共同限定的目标范围。圆点标出已猜城市，可以落在框外。</li>
+    <li>全球城市模式中，你猜的城市距离答案 <strong id="world-radius"></strong> 公里以内即算猜中，距离按两座城市之间的地表最短距离计算。</li>
+    <li>知名城市模式只收录常见的城市，猜中目标城市即可获胜。</li>
   </ul>
   <p>城市名单经筛选，使用简体中文译名。人口为 GeoNames 汇总值，统计年份与口径可能因城市而异。</p>
 </dialog>
@@ -433,7 +511,8 @@ const LAND_DOTS = [171.5,14,176,14,180.5,14,185,14,189.5,14,194,14,198.5,14,203,
 <script>
 'use strict';
 
-const ATTEMPT_LIMITS = { world: 40, major: 8 };
+const ATTEMPT_LIMITS = { world: 40, major: 15 };
+const WORLD_WIN_RADIUS_KM = 150;
 const STORAGE_KEY = 'world-city-guess.v1';
 const SOUND_KEY = 'world-city-guess.sound';
 const number = new Intl.NumberFormat('zh-CN');
@@ -445,6 +524,7 @@ const clear = byId('clear-search');
 const historyBody = byId('history');
 const rules = byId('rules');
 const soundButton = byId('toggle-sound');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function normalized(value) {
   return value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}\s]/gu, '').trim();
@@ -453,17 +533,35 @@ function normalized(value) {
 const cities = CITY_DATA.map(([name, english, code, latitude, longitude, population, major], id) => {
   const [country, countryEnglish] = COUNTRIES[code];
   return {
-    id, name, english, country, latitude, longitude, population, major,
+    id, name, english, code, country, latitude, longitude, population, major,
     englishKey: normalized(english),
     key: normalized(`${name} ${english} ${country} ${countryEnglish} ${code}`)
   };
 });
-const majorCities = cities.filter(city => city.major);
-const pools = { world: cities, major: majorCities };
 const featuredNames = ['广州', '深圳', '北京', '上海', '东京', '巴黎', '伦敦', '纽约'];
 const featuredCities = featuredNames.map(name => cities.find(city => city.name === name)).filter(Boolean);
 const starterNames = new Set(`广州 深圳 北京 上海 重庆 天津 杭州 成都 武汉 西安 南京 青岛 厦门 昆明 哈尔滨 香港 澳门 台北 东京 大阪 首尔 新加坡 曼谷 河内 胡志明市 吉隆坡 雅加达 马尼拉 新德里 孟买 加尔各答 迪拜 伊斯坦布尔 多哈 开罗 开普敦 内罗毕 卡萨布兰卡 伦敦 巴黎 柏林 罗马 马德里 巴塞罗那 莫斯科 圣彼得堡 雅典 阿姆斯特丹 布鲁塞尔 维也纳 布拉格 斯德哥尔摩 都柏林 纽约 华盛顿 洛杉矶 旧金山 西雅图 芝加哥 波士顿 迈阿密 多伦多 温哥华 墨西哥城 布宜诺斯艾利斯 圣保罗 里约热内卢 圣地亚哥 波哥大 利马 悉尼 墨尔本 珀斯 奥克兰 惠灵顿`.split(' '));
-const starterCities = [...new Map(majorCities.filter(city => starterNames.has(city.name)).reverse().map(city => [city.name, city])).values()];
+const starterCities = [...new Map(cities.filter(city => city.major && starterNames.has(city.name)).reverse().map(city => [city.name, city])).values()];
+const majorNames = Object.fromEntries(Object.entries({
+  CN: '长沙 苏州 郑州 济南 合肥 福州 宁波 沈阳 大连 长春 石家庄 太原 南昌 贵阳 南宁 海口 兰州 西宁 银川 呼和浩特 乌鲁木齐 拉萨 三亚 珠海 佛山 东莞 无锡 桂林 洛阳',
+  TW: '高雄 台中 台南', JP: '京都 横滨 札幌 广岛 名古屋 福冈 神户', KR: '釜山 仁川', KP: '平壤',
+  TH: '清迈 普吉', VN: '岘港', PH: '宿务', MM: '仰光', KH: '金边 暹粒', LA: '万象', ID: '日惹 万隆',
+  IN: '德里 班加罗尔 金奈 海得拉巴 斋浦尔', NP: '加德满都', LK: '科伦坡', BD: '达卡', PK: '伊斯兰堡 卡拉奇 拉合尔',
+  AE: '阿布扎比', SA: '利雅得 麦加 吉达', TR: '安卡拉', IL: '耶路撒冷 特拉维夫', IQ: '巴格达', IR: '德黑兰',
+  KZ: '阿拉木图 阿斯塔纳', MN: '乌兰巴托', UZ: '塔什干',
+  EG: '亚历山大港', MA: '马拉喀什 拉巴特', ZA: '约翰内斯堡 比勒陀利亚', NG: '拉哥斯', ET: '亚的斯亚贝巴',
+  GB: '曼彻斯特 利物浦 爱丁堡 格拉斯哥 牛津 剑桥', FR: '马赛 里昂 尼斯 波尔多', ES: '瓦伦西亚 塞维利亚',
+  PT: '里斯本 波尔图', DE: '慕尼黑 法兰克福 汉堡 科隆', IT: '威尼斯 米兰 那不勒斯 佛罗伦萨', CH: '日内瓦 苏黎世',
+  DK: '哥本哈根', FI: '赫尔辛基', NO: '奥斯陆', IS: '雷克雅未克', PL: '华沙', HU: '布达佩斯',
+  UA: '基辅', RO: '布加勒斯特', RS: '贝尔格莱德', GR: '塞萨洛尼基', BE: '布鲁日', NL: '鹿特丹 海牙',
+  US: '费城 休斯敦 达拉斯 亚特兰大 拉斯维加斯 丹佛 底特律 檀香山 波特兰 新奥尔良 奥兰多 圣迭戈',
+  CA: '渥太华 蒙特利尔 魁北克市 卡尔加里', MX: '坎昆 瓜达拉哈拉', CU: '哈瓦那', PA: '巴拿马城',
+  BR: '巴西利亚 萨尔瓦多', CO: '麦德林', EC: '基多', PE: '库斯科', UY: '蒙得维的亚', VE: '加拉加斯',
+  AU: '堪培拉 布里斯班 阿德莱德 黄金海岸', NZ: '克赖斯特彻奇'
+}).map(([code, names]) => [code, new Set(names.split(' '))]));
+const majorCityIds = new Set([...starterCities, ...cities.filter(city => majorNames[city.code]?.has(city.name))].map(city => city.id));
+const majorCities = cities.filter(city => majorCityIds.has(city.id));
+const pools = { world: cities, major: majorCities };
 let matches = [];
 let activeChoice = -1;
 let selected = null;
@@ -529,9 +627,23 @@ function randomFrom(items) {
   return items[Math.floor(Math.random() * items.length)];
 }
 
+function distanceKm(first, second) {
+  const radiansPerUnit = Math.PI / 18000;
+  const firstLat = first.latitude * radiansPerUnit;
+  const secondLat = second.latitude * radiansPerUnit;
+  const halfLongitude = (second.longitude - first.longitude) * radiansPerUnit / 2;
+  const chord = Math.sin((secondLat - firstLat) / 2) ** 2
+    + Math.cos(firstLat) * Math.cos(secondLat) * Math.sin(halfLongitude) ** 2;
+  return 2 * 6371.0088 * Math.asin(Math.min(1, Math.sqrt(chord)));
+}
+
+function isWinningGuess(guess, target, mode) {
+  return guess.id === target.id || (mode === 'world' && distanceKm(guess, target) <= WORLD_WIN_RADIUS_KM);
+}
+
 function makeGame(mode, previousTarget) {
   const target = randomFrom(pools[mode].filter(city => city.id !== previousTarget));
-  const seed = randomFrom(starterCities.filter(city => city.id !== target.id));
+  const seed = randomFrom(starterCities.filter(city => !isWinningGuess(city, target, mode)));
   return { mode, target: target.id, guesses: [seed.id] };
 }
 
@@ -540,10 +652,14 @@ function restoreGame() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (!saved || saved.version !== DATA_VERSION || !Object.hasOwn(pools, saved.mode)) return makeGame('world');
     const { target, guesses, mode } = saved;
-    const available = id => Number.isInteger(id) && cities[id] && (mode === 'world' || cities[id].major);
+    const available = id => Number.isInteger(id) && cities[id] && (mode === 'world' || majorCityIds.has(id));
     const validGuesses = Array.isArray(guesses) && guesses.length > 0 && guesses.length <= ATTEMPT_LIMITS[mode]
       && guesses.every(available) && new Set(guesses).size === guesses.length && !guesses.slice(0, -1).includes(target);
-    if (available(target) && validGuesses && guesses[0] !== target) return { target, guesses, mode };
+    if (available(target) && validGuesses && guesses[0] !== target) {
+      const winningIndex = guesses.findIndex((id, index) => index > 0 && isWinningGuess(cities[id], cities[target], mode));
+      return { target, guesses: winningIndex < 0 ? guesses : guesses.slice(0, winningIndex + 1), mode };
+    }
+    return makeGame(mode);
   } catch {
     // The game can run with browser storage disabled.
   }
@@ -559,7 +675,7 @@ function saveGame() {
 }
 
 function won() {
-  return state.guesses.at(-1) === state.target;
+  return state.guesses.length > 1 && isWinningGuess(cities[state.guesses.at(-1)], cities[state.target], state.mode);
 }
 
 function finished() {
@@ -573,6 +689,11 @@ function newGame(mode) {
   renderGame();
   announceLatest('新的一局。');
   playSound('start');
+  if (!reducedMotion.matches) {
+    byId('new-game').querySelector('.refresh').animate([{ rotate: '0deg' }, { rotate: '360deg' }], {
+      duration: 600, easing: 'cubic-bezier(.16,1,.3,1)'
+    });
+  }
 }
 
 function coordinate(value, positive, negative) {
@@ -599,13 +720,16 @@ function element(tag, className, label) {
   return node;
 }
 
-function renderHistory() {
+function renderHistory(reveal) {
   const target = cities[state.target];
-  const rows = state.guesses.map((id, index) => {
+  const recent = state.guesses.length - 1;
+  const guessIds = reveal ? state.guesses.slice(-1) : state.guesses;
+  const rows = guessIds.map((id, position) => {
+    const index = reveal ? recent : position;
     const city = cities[id];
     const row = element('tr');
-    row.classList.toggle('win-row', id === state.target);
-    row.classList.toggle('new-row', index === state.guesses.length - 1);
+    row.classList.toggle('win-row', index > 0 && index === state.guesses.length - 1 && isWinningGuess(city, target, state.mode));
+    row.classList.toggle('new-row', index === recent);
     const nameLine = element('div', 'city-line');
     nameLine.append(element('strong', '', city.name));
     if (index === 0) nameLine.append(element('span', 'seed-tag', '随机首猜'));
@@ -628,38 +752,70 @@ function renderHistory() {
     }
     return row;
   });
-  historyBody.replaceChildren(...rows.reverse());
+  if (!reveal) {
+    historyBody.replaceChildren(...rows.reverse());
+    return;
+  }
+  const previous = [...historyBody.rows].slice(0, 7);
+  previous[0]?.classList.remove('new-row');
+  historyBody.prepend(rows[0]);
+  if (!reducedMotion.matches) {
+    const offset = rows[0].offsetHeight + 5;
+    for (const row of previous) {
+      row.getAnimations().forEach(animation => animation.cancel());
+      row.animate([{ transform: `translateY(-${offset}px)`, opacity: .7 }, { transform: 'translateY(0)', opacity: 1 }], {
+        duration: 350, easing: 'cubic-bezier(.16,1,.3,1)'
+      });
+    }
+  }
 }
 
-function renderGame() {
+function renderGame(reveal = false) {
   const used = state.guesses.length;
   const limit = ATTEMPT_LIMITS[state.mode];
   const remaining = limit - used;
   const last = cities[state.guesses.at(-1)];
-  const over = finished();
-  byId('attempts').textContent = used;
+  const victory = won();
+  const over = victory || remaining === 0;
+  const attempts = byId('attempts');
+  attempts.textContent = used;
+  if (reveal && !reducedMotion.matches) {
+    attempts.getAnimations().forEach(animation => animation.cancel());
+    attempts.animate([{ transform: 'translateY(4px) scale(.94)', opacity: .5 }, { transform: 'none', opacity: 1 }], {
+      duration: 420, easing: 'cubic-bezier(.16,1,.3,1)'
+    });
+  }
   byId('attempt-limit').textContent = `/ ${limit}`;
-  byId('progress-message').textContent = won() ? '本局已猜中' : over ? '本局次数已用完' : `还剩 ${remaining} 次机会`;
+  byId('progress-message').textContent = victory ? '本局已猜中' : over ? '本局次数已用完' : `还剩 ${remaining} 次机会`;
   const steps = byId('steps');
   steps.style.setProperty('--segments', limit > 20 ? limit / 2 : limit);
   steps.classList.toggle('long', limit > 20);
   steps.replaceChildren(...Array.from({ length: limit }, (_, index) => {
-    const status = won() && index === used - 1 ? ' won' : index < used ? ' used' : '';
+    const status = victory && index === used - 1 ? ' won' : index < used ? ' used' : '';
     return element('span', `step${status}${index === used - 1 ? ' latest' : ''}`);
   }));
   byId('map-city').textContent = `${last.name} · ${last.country}`;
   document.querySelector(`input[name="mode"][value="${state.mode}"]`).checked = true;
   byId('guess-form').hidden = over;
   byId('result').hidden = !over;
-  byId('result').classList.toggle('victory', won());
+  byId('result').classList.toggle('victory', victory);
+  byId('mode-rule').textContent = state.mode === 'world' ? `距答案 ${WORLD_WIN_RADIUS_KM} 公里内算猜中。` : '猜中目标城市即可获胜。';
+  byId('map-target-key').hidden = !over;
   if (over) {
     const target = cities[state.target];
-    byId('result-message').textContent = `${won() ? '猜中了！' : '答案是'} ${target.name} · ${target.country}`;
+    const answer = `${target.name} · ${target.country}`;
+    byId('result-icon').textContent = victory ? '✓' : '◇';
+    let message = victory ? `猜中了！${answer}` : `答案是 ${answer}`;
+    if (victory && last.id !== target.id) {
+      const distance = distanceKm(last, target).toLocaleString('zh-CN', { maximumFractionDigits: 1 });
+      message = `算猜中！${last.name}距目标约 ${distance} 公里。答案是 ${answer}。`;
+    }
+    byId('result-message').textContent = message;
   }
   search.disabled = over;
   submit.disabled = over || selected === null;
-  renderHistory();
-  drawMap();
+  renderHistory(reveal);
+  drawMap(reveal, victory, over);
 }
 
 function announceLatest(prefix = '') {
@@ -670,6 +826,7 @@ function announceLatest(prefix = '') {
 }
 
 function updateSearchButtons() {
+  byId('search-box').classList.toggle('is-selected', selected !== null);
   clear.hidden = search.value.length === 0;
   submit.disabled = finished() || selected === null;
 }
@@ -799,7 +956,7 @@ byId('guess-form').addEventListener('submit', event => {
   state.guesses.push(selected.id);
   resetSearch();
   saveGame();
-  renderGame();
+  renderGame(true);
   announceLatest();
   playSound(won() ? 'win' : finished() ? 'loss' : 'guess');
   if (finished()) byId('play-again').focus({ preventScroll: true });
@@ -830,41 +987,70 @@ document.querySelectorAll('input[name="mode"]').forEach(input => {
   input.addEventListener('change', () => newGame(input.value));
 });
 
-function drawMap() {
+function coordinateRange(key, low, high) {
+  const answer = cities[state.target][key];
+  for (const id of state.guesses) {
+    const value = cities[id][key];
+    if (value < answer) low = Math.max(low, value + 1);
+    else if (value > answer) high = Math.min(high, value - 1);
+    else return [value, value];
+  }
+  return [low, high];
+}
+
+function drawMap(reveal, victory, over) {
   const canvas = byId('world-map');
-  const context = canvas.getContext('2d');
-  if (!context) return;
+  const map = canvas.getContext('2d');
+  const context = byId('map-markers').getContext('2d');
+  if (!map || !context) return;
+  map.setTransform(2, 0, 0, 2, 0, 0);
+  map.clearRect(0, 0, 660, 253);
   context.setTransform(2, 0, 0, 2, 0, 0);
   context.clearRect(0, 0, 660, 253);
-  const project = (latitude, longitude) => [12 + (longitude + 180) * 636 / 360, 12 + (83 - latitude) * 222 / 143];
-  const line = (x1, y1, x2, y2) => {
+  const project = (latitude, longitude) => [12 + (longitude + 18000) * 636 / 36000, 12 + (8300 - latitude) * 222 / 14300];
+  const line = (context, x1, y1, x2, y2) => {
     context.beginPath();
     context.moveTo(x1, y1);
     context.lineTo(x2, y2);
     context.stroke();
   };
-  context.lineWidth = 0.6;
-  context.strokeStyle = '#b3debe31';
-  context.strokeRect(12, 12, 636, 222);
-  context.setLineDash([2, 5]);
-  for (let longitude = -150; longitude <= 150; longitude += 30) {
+  map.lineWidth = 0.6;
+  map.strokeStyle = '#b3debe31';
+  map.strokeRect(12, 12, 636, 222);
+  map.setLineDash([2, 5]);
+  for (let longitude = -15000; longitude <= 15000; longitude += 3000) {
     const [x] = project(0, longitude);
-    line(x, 12, x, 234);
+    line(map, x, 12, x, 234);
   }
-  for (let latitude = -30; latitude <= 60; latitude += 30) {
+  for (let latitude = -3000; latitude <= 6000; latitude += 3000) {
     const [, y] = project(latitude, 0);
-    line(12, y, 648, y);
+    line(map, 12, y, 648, y);
   }
-  context.setLineDash([]);
-  context.fillStyle = '#90c7ae94';
-  context.beginPath();
+  map.setLineDash([]);
+  map.fillStyle = '#90c7ae94';
+  map.beginPath();
   for (let index = 0; index < LAND_DOTS.length; index += 2) {
     const x = LAND_DOTS[index];
     const y = LAND_DOTS[index + 1];
-    context.moveTo(x + 1.35, y);
-    context.arc(x, y, 1.35, 0, 2 * Math.PI);
+    map.moveTo(x + 1.35, y);
+    map.arc(x, y, 1.35, 0, 2 * Math.PI);
   }
-  context.fill();
+  map.fill();
+
+  const [south, north] = coordinateRange('latitude', -6000, 8300);
+  const [west, east] = coordinateRange('longitude', -18000, 18000);
+  const boundsLabel = `纬度 ${coordinate(south, 'N', 'S')} 至 ${coordinate(north, 'N', 'S')}，经度 ${coordinate(west, 'E', 'W')} 至 ${coordinate(east, 'E', 'W')}`;
+  canvas.setAttribute('aria-label', `世界地图。经纬度线索范围为${boundsLabel}。圆点表示已猜城市。`);
+  byId('map-range-key').title = boundsLabel;
+  const [left, top] = project(north, west);
+  const [right, bottom] = project(south, east);
+  const range = byId('map-range');
+  range.classList.toggle('snap', !reveal);
+  range.classList.toggle('is-point', west === east && south === north);
+  range.style.left = `${left / 660 * 100}%`;
+  range.style.top = `${top / 253 * 100}%`;
+  range.style.width = `${(right - left) / 660 * 100}%`;
+  range.style.height = `${(bottom - top) / 253 * 100}%`;
 
   const dot = (x, y, radius, color, stroke) => {
     context.beginPath();
@@ -876,39 +1062,67 @@ function drawMap() {
 
   for (const id of state.guesses.slice(0, -1)) {
     const city = cities[id];
-    const [x, y] = project(city.latitude / 100, city.longitude / 100);
+    const [x, y] = project(city.latitude, city.longitude);
     dot(x, y, 3.1, '#cff09d99');
   }
   const city = cities[state.guesses.at(-1)];
-  const [x, y] = project(city.latitude / 100, city.longitude / 100);
+  const [x, y] = project(city.latitude, city.longitude);
+  context.lineWidth = 0.6;
   context.strokeStyle = '#d9f6a866';
   context.setLineDash([3, 4]);
-  line(12, y, 648, y);
-  line(x, 12, x, 234);
+  line(context, 12, y, 648, y);
+  line(context, x, 12, x, 234);
   context.setLineDash([]);
   dot(x, y, 11.5, '#d9f6a825');
   dot(x, y, 8, '#d9f6a8ac', true);
   dot(x, y, 3.9, '#e6ffb3');
+  const target = cities[state.target];
+  const [targetX, targetY] = project(target.latitude, target.longitude);
+  if (over) {
+    context.save();
+    context.translate(targetX, targetY);
+    context.rotate(Math.PI / 4);
+    context.fillStyle = '#fffefa';
+    context.fillRect(-3.8, -3.8, 7.6, 7.6);
+    context.restore();
+  }
   context.strokeStyle = '#c8dfc8a0';
-  line(626, 41, 626, 55);
-  line(619, 48, 633, 48);
+  line(context, 626, 41, 626, 55);
+  line(context, 619, 48, 633, 48);
   context.fillStyle = '#d1e9d1';
   context.font = '9px monospace';
   context.fillText('N', 623.3, 36);
   const effects = byId('map-effects');
   effects.replaceChildren();
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const pulse = element('span', 'map-pulse');
-    pulse.style.left = `${x / 660 * 100}%`;
-    pulse.style.top = `${y / 253 * 100}%`;
-    pulse.addEventListener('animationend', () => pulse.remove(), { once: true });
-    effects.append(pulse);
+  if (reducedMotion.matches) return;
+  const placeEffect = (mark, markX, markY) => {
+    mark.style.left = `${markX / 660 * 100}%`;
+    mark.style.top = `${markY / 253 * 100}%`;
+    mark.addEventListener('animationend', () => mark.remove(), { once: true });
+    effects.append(mark);
+  };
+  const pulse = element('span', `map-pulse${over ? victory ? ' is-win' : ' is-loss' : ''}`);
+  placeEffect(pulse, over ? targetX : x, over ? targetY : y);
+  if (reveal && victory) {
+    for (let index = 0; index < 14; index++) {
+      const angle = index * Math.PI * (3 - Math.sqrt(5));
+      const travel = 24 + (index % 4) * 8;
+      const spark = element('span', 'map-spark');
+      spark.style.setProperty('--size', `${3 + index % 3}px`);
+      spark.style.setProperty('--dx', `${Math.cos(angle) * travel}px`);
+      spark.style.setProperty('--dy', `${Math.sin(angle) * travel}px`);
+      spark.style.setProperty('--angle', `${index * 35}deg`);
+      spark.style.setProperty('--delay', `${index % 5 * 20}ms`);
+      spark.style.setProperty('--spark-color', ['#e9ffb8', '#fff3bd', '#9be39c'][index % 3]);
+      placeEffect(spark, targetX, targetY);
+    }
   }
 }
 
 byId('total-cities').textContent = number.format(cities.length);
 byId('world-count').textContent = `${number.format(cities.length)} 座`;
 byId('major-count').textContent = `${number.format(majorCities.length)} 座`;
+byId('world-radius').textContent = WORLD_WIN_RADIUS_KM;
 showSoundSetting();
 saveGame();
 renderGame();

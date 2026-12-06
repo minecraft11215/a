@@ -224,7 +224,11 @@ main { padding-top: 23px; }
 .country { color: var(--muted); font-size: 11px; }
 .seed-tag { border: 1px solid #d6e4d3; border-radius: 4px; padding: 0 4px; color: #496a59; font-size: 9px; }
 .value { display: flex; align-items: center; gap: 7px; font: 500 13px/1.25 var(--mono); }
-.table-note { margin: 10px 0 0; color: var(--muted); font-size: 11px; }
+.coordinate-note { display: flex; align-items: center; gap: 9px; margin: 11px 0 0; padding: 7px 10px; border: 1px solid #dbe7d5; border-radius: 8px; background: #eff5ea; color: var(--green); }
+.coordinate-note-icon { display: grid; flex: 0 0 23px; width: 23px; height: 23px; place-items: center; border-radius: 6px; background: var(--green); color: #fff; font: 600 16px/1 var(--mono); }
+.coordinate-note-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 9px; }
+.coordinate-note strong { font-size: 14px; font-weight: 730; }
+.coordinate-note-detail { color: var(--muted); font-size: 11px; }
 .sidebar { position: sticky; top: 16px; padding: 20px; }
 .progress { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; }
 .progress strong { color: var(--green); font: 600 34px/1.12 var(--mono); }
@@ -313,7 +317,8 @@ main { padding-top: 23px; }
   .legend { gap: 6px; }
   .history th:first-child, .history td:first-child { padding-left: 5px; }
   .history td, .history th { padding-inline: 4px; }
-  .table-note { font-size: 10px; }
+  .coordinate-note { padding-inline: 8px; }
+  .coordinate-note strong { font-size: 13px; }
   .value { font-size: 10px; gap: 3px; }
   .clue { width: 16px; height: 18px; font-size: 13px; }
   .city-line { column-gap: 4px; }
@@ -375,13 +380,16 @@ main { padding-top: 23px; }
             <span><span class="clue same" aria-hidden="true">=</span>相同</span>
           </div>
         </div>
+        <p class="coordinate-note" id="coordinate-note">
+          <span class="coordinate-note-icon" aria-hidden="true">−</span>
+          <span class="coordinate-note-text"><strong>南纬、西经按负数比较。</strong><span class="coordinate-note-detail">纬度越高越靠北，经度越高越靠东。</span></span>
+        </p>
         <div class="table-scroll">
-          <table aria-labelledby="history-title">
+          <table aria-labelledby="history-title" aria-describedby="coordinate-note">
             <thead><tr><th scope="col">城市</th><th scope="col">人口</th><th scope="col">纬度</th><th scope="col">经度</th></tr></thead>
             <tbody id="history"></tbody>
           </table>
         </div>
-        <p class="table-note">纬度越高越靠北，经度越高越靠东。南纬、西经按负数比较。</p>
       </section>
     </div>
     <aside class="panel sidebar" aria-labelledby="progress-title">
